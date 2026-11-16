@@ -1,4 +1,4 @@
-enum SyncStatus { idle, syncing, completed, failed }
+enum SyncStatus { idle, syncing, completed, failed, exhausted }
 
 class SyncMetadata {
   final String resourceKey;

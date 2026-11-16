@@ -18,8 +18,10 @@ void main() {
     final db = AppDatabase.forTesting(NativeDatabase.memory());
 
     var failSecondPage = true;
+    var requestCount = 0;
 
     final httpClient = MockClient((request) async {
+      requestCount++;
       final body = jsonDecode(request.body);
       final variables = body['variables'];
 
@@ -116,12 +118,35 @@ void main() {
       progress = await metadata.watchMetadata('catalog').first;
 
       expect(progress?.paginationMarker, '21');
-      expect(progress?.status, SyncStatus.completed);
+      expect(progress?.status, SyncStatus.exhausted);
 
       // No quedan más Pokémon en esta simulación.
       final lastCount = await service.syncNextPage();
 
       expect(lastCount, 0);
+
+      // Ya llegamos al final del catálogo.
+      // No debe realizar más consultas GraphQL.
+      final requestsBefore = requestCount;
+
+      final repeatedCount = await service.syncNextPage();
+
+      expect(repeatedCount, 0);
+      expect(requestCount, requestsBefore);
+
+      // Simulamos volver a crear el servicio,
+      // como ocurriría al abrir nuevamente la aplicación.
+      final restartedService = CatalogSyncService(
+        db: db,
+        remote: PokemonRemoteDataSource(client),
+        local: local,
+        metadata: metadata,
+      );
+
+      final countAfterRestart = await restartedService.syncNextPage();
+
+      expect(countAfterRestart, 0);
+      expect(requestCount, requestsBefore);
 
       stored = await local.watchCatalog(limit: 100).first;
 

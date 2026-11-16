@@ -44,6 +44,10 @@ class CatalogSyncService {
     // 1. Consultar el progreso guardado.
     final previous = await metadata.watchMetadata(resourceKey).first;
 
+    if (previous?.status == SyncStatus.exhausted) {
+      return 0;
+    }
+
     final marker = previous?.paginationMarker;
     final offset = marker == null ? 0 : int.tryParse(marker);
 
@@ -72,7 +76,9 @@ class CatalogSyncService {
         await metadata.saveMetadata(
           SyncMetadata(
             resourceKey: resourceKey,
-            status: SyncStatus.completed,
+            status: pokemons.length < pageSize
+                ? SyncStatus.exhausted
+                : SyncStatus.completed,
             paginationMarker: (offset + pokemons.length).toString(),
             lastSuccessAt: DateTime.now().toUtc(),
           ),
