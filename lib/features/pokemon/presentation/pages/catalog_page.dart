@@ -4,7 +4,6 @@ import 'package:pokedex_flutter/core/sync/catalog_sync_service.dart';
 import 'package:pokedex_flutter/features/pokemon/domain/entities/pokemon.dart';
 import 'package:pokedex_flutter/features/pokemon/domain/repositories/pokemon_repository.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:pokedex_flutter/features/connectivity/presentation/widgets/connectivity_indicator.dart';
 
 class CatalogPage extends StatefulWidget {
   final PokemonRepository repository;
@@ -32,10 +31,7 @@ class _CatalogPageState extends State<CatalogPage> {
     super.initState();
 
     // La interfaz observa exclusivamente SQLite.
-    catalogStream = widget.repository.watchCatalog(
-      limit: 10000,
-      offset: 0,
-    );
+    catalogStream = widget.repository.watchCatalog(limit: 10000, offset: 0);
 
     // Inicia la descarga sin bloquear la pantalla.
     _syncNextPage();
@@ -75,18 +71,6 @@ class _CatalogPageState extends State<CatalogPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        appBar: AppBar(
-          title: const Text('Pokédex'),
-          centerTitle: false,
-          actions: const [
-            Padding(
-              padding: EdgeInsets.only(right: 16),
-              child: Center(
-                child: ConnectivityIndicator(),
-              ),
-            ),
-          ],
-        ),
       body: StreamBuilder<List<Pokemon>>(
         stream: catalogStream,
         builder: (context, snapshot) {
@@ -106,12 +90,10 @@ class _CatalogPageState extends State<CatalogPage> {
 
           final pokemons = snapshot.data!;
 
-          // Primera ejecución: todavía no hay Pokémon.
           if (pokemons.isEmpty) {
             return _buildEmptyState();
           }
 
-          // Si hay datos, siempre los mostramos.
           return Column(
             children: [
               if (syncError != null)
@@ -136,6 +118,7 @@ class _CatalogPageState extends State<CatalogPage> {
     );
   }
 
+
   Widget _buildEmptyState() {
     if (isSyncing) {
       return const Center(
@@ -154,15 +137,11 @@ class _CatalogPageState extends State<CatalogPage> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(
-            Icons.catching_pokemon,
-            size: 64,
-          ),
+          const Icon(Icons.catching_pokemon, size: 64),
           const SizedBox(height: 12),
 
           Text(
-            syncError ??
-                'Todavía no hay Pokémon guardados.',
+            syncError ?? 'Todavía no hay Pokémon guardados.',
             textAlign: TextAlign.center,
           ),
 
@@ -191,16 +170,11 @@ class _CatalogPageState extends State<CatalogPage> {
     );
   }
 
-
   Widget _buildPokemonCard(Pokemon pokemon) {
-    final imageUrl = pokemon.artworkUrl ??
-        pokemon.spriteUrl;
+    final imageUrl = pokemon.artworkUrl ?? pokemon.spriteUrl;
 
     return Card(
-      margin: const EdgeInsets.symmetric(
-        horizontal: 12,
-        vertical: 5,
-      ),
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
       child: ListTile(
         leading: SizedBox(
           width: 64,
@@ -208,33 +182,23 @@ class _CatalogPageState extends State<CatalogPage> {
           child: imageUrl == null
               ? const Icon(Icons.catching_pokemon)
               : CachedNetworkImage(
-            imageUrl: imageUrl,
-            fit: BoxFit.contain,
-            placeholder: (context, url) {
-              return const Center(
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
+                  imageUrl: imageUrl,
+                  fit: BoxFit.contain,
+                  placeholder: (context, url) {
+                    return const Center(
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    );
+                  },
+                  errorWidget: (context, url, error) {
+                    return const Icon(Icons.catching_pokemon);
+                  },
                 ),
-              );
-            },
-            errorWidget: (context, url, error) {
-              return const Icon(
-                Icons.catching_pokemon,
-              );
-            },
-          ),
         ),
         title: Text(
           pokemon.name.toUpperCase(),
-          style: const TextStyle(
-            fontWeight: FontWeight.bold,
-          ),
+          style: const TextStyle(fontWeight: FontWeight.bold),
         ),
-        subtitle: Text(
-          pokemon.types
-              .map((type) => type.name)
-              .join(' / '),
-        ),
+        subtitle: Text(pokemon.types.map((type) => type.name).join(' / ')),
         trailing: Text(
           '#${pokemon.nationalDexNumber.toString().padLeft(3, '0')}',
         ),
@@ -250,13 +214,11 @@ class _CatalogPageState extends State<CatalogPage> {
             ? const CircularProgressIndicator()
             : hasMore
             ? ElevatedButton.icon(
-          onPressed: _syncNextPage,
-          icon: const Icon(Icons.download),
-          label: const Text('Cargar más Pokémon'),
-        )
-            : const Text(
-          'No hay más Pokémon para descargar.',
-        ),
+                onPressed: _syncNextPage,
+                icon: const Icon(Icons.download),
+                label: const Text('Cargar más Pokémon'),
+              )
+            : const Text('No hay más Pokémon para descargar.'),
       ),
     );
   }

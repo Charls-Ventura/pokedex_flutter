@@ -8,6 +8,7 @@ import 'features/pokemon/data/local/pokemon_local_data_source.dart';
 import 'features/pokemon/data/remote/pokemon_remote_data_source.dart';
 import 'features/pokemon/data/repositories/pokemon_local_repository.dart';
 import 'features/pokemon/presentation/pages/catalog_page.dart';
+import 'app/app_shell.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -70,6 +71,10 @@ class _PokedexAppState extends State<PokedexApp> {
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.red),
         useMaterial3: true,
       ),
+
+      builder: (context, child) {
+        return AppShell(child: child ?? const SizedBox.shrink());
+      },
 
       home: CatalogPage(
         repository: pokemonRepository,
