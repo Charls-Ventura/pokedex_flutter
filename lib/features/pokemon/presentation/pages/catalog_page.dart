@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pokedex_flutter/core/sync/catalog_sync_service.dart';
 import 'package:pokedex_flutter/features/pokemon/domain/entities/pokemon.dart';
 import 'package:pokedex_flutter/features/pokemon/domain/repositories/pokemon_repository.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 class CatalogPage extends StatefulWidget {
   final PokemonRepository repository;
@@ -181,6 +182,7 @@ class _CatalogPageState extends State<CatalogPage> {
     );
   }
 
+
   Widget _buildPokemonCard(Pokemon pokemon) {
     final imageUrl = pokemon.artworkUrl ??
         pokemon.spriteUrl;
@@ -196,10 +198,17 @@ class _CatalogPageState extends State<CatalogPage> {
           height: 64,
           child: imageUrl == null
               ? const Icon(Icons.catching_pokemon)
-              : Image.network(
-            imageUrl,
+              : CachedNetworkImage(
+            imageUrl: imageUrl,
             fit: BoxFit.contain,
-            errorBuilder: (context, error, stackTrace) {
+            placeholder: (context, url) {
+              return const Center(
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                ),
+              );
+            },
+            errorWidget: (context, url, error) {
               return const Icon(
                 Icons.catching_pokemon,
               );
