@@ -4,6 +4,7 @@ import 'package:pokedex_flutter/core/sync/catalog_sync_service.dart';
 import 'package:pokedex_flutter/features/pokemon/domain/entities/pokemon.dart';
 import 'package:pokedex_flutter/features/pokemon/domain/repositories/pokemon_repository.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:pokedex_flutter/features/connectivity/presentation/widgets/connectivity_indicator.dart';
 
 class CatalogPage extends StatefulWidget {
   final PokemonRepository repository;
@@ -74,10 +75,18 @@ class _CatalogPageState extends State<CatalogPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Pokédex'),
-        centerTitle: true,
-      ),
+        appBar: AppBar(
+          title: const Text('Pokédex'),
+          centerTitle: false,
+          actions: const [
+            Padding(
+              padding: EdgeInsets.only(right: 16),
+              child: Center(
+                child: ConnectivityIndicator(),
+              ),
+            ),
+          ],
+        ),
       body: StreamBuilder<List<Pokemon>>(
         stream: catalogStream,
         builder: (context, snapshot) {

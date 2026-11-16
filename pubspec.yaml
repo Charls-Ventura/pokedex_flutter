@@ -39,6 +39,7 @@ dependencies:
   http: ^1.6.0
   material_ui: ^1.11.0
   cached_network_image: ^4.0.7
+  connectivity_plus: ^7.3.2
 
 dev_dependencies:
   flutter_test:

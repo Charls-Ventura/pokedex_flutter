@@ -70,6 +70,7 @@ class _PokedexAppState extends State<PokedexApp> {
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.red),
         useMaterial3: true,
       ),
+
       home: CatalogPage(
         repository: pokemonRepository,
         syncService: syncService,
